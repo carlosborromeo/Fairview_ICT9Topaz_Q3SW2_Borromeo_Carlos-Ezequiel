@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Q3 Practice 3</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:ital,opsz,wght@0,17..18,400..700;1,17..18,400..700&display=swap" rel="stylesheet">
+  <style>
+
+    body {
+      background-image: url('oriental-tiles.png');
+      font-family: 'Google Sans', sans-serif;
+    }
+
+    .largebreak {
+      display: block;
+      margin-top: 100px;
+    }
+
+  </style>
+</head>
+<body>
+  <br><br>
+  <div class="container bg-light py-4 rounded text-center">
+    <h1 class="page-title mb-3" style="font-weight: 600;">Cursed Tool Market</h1>
+    <h3 class="mb-3">Product Locator</h3>
+
+    <details class="ontoggle">
+      <summary>Instructions</summary>
+      Type a product <span class="fw-bold">price</span> and click <span class="fw-bold">Search</span>
+      to locate Cursed Tools with that price.
+    </details>
+
+    <br>
+
+    <div class="mb-3 row">
+      <div class="col-lg-10">
+        <!--number input for price-->
+        <input
+          type="number"
+          id="searchInput"
+          class="form-control"
+          placeholder="Search by price (e.g. 900000)"
+        />
+      </div>
+      <div class="col-sm-2 d-grid d-sm-block">
+        <button class="btn btn-primary me-sm-2 mb-2 mb-sm-0" onclick="locateProduct()">
+          Search
+        </button>
+        <button class="btn btn-outline-primary" onclick="showAllProducts()">
+          Show All
+        </button>
+      </div>
+    </div>
+
+    <div id="infoBox" class="alert alert-primary py-2 mb-3"></div>
+
+    <ul id="productList" class="list-group mb-3"></ul>
+
+    <div id="discBox" class="alert alert-danger py-2 mb-3">
+      <!--discount info appears here!-->
+    </div>
+
+  </div>
+
+  <p class="largebreak"></p>
+
+  <script>
+    const products = [
+      { name: "Cursed Glasses", price: 50000, inStock: true },
+      { name: "Hollow Wicker Basket", price: 450000, inStock: true },
+      { name: "Playful Cloud", price: 600000, inStock: true },
+      { name: "Black Rope", price: 700000, inStock: false },
+      { name: "Split Soul Katana", price: 800000, inStock: true },
+      { name: "Dragon Bone", price: 850000, inStock: true },
+      { name: "Kamutoke", price: 900000, inStock: false },
+      { name: "Blunt Sword", price: 925000, inStock: true },
+      { name: "Jet Black Blade", price: 950000, inStock: true },
+      { name: "Chain of a Thousand Miles", price: 1000000, inStock: true },
+      { name: "Inverted Spear of Heaven", price: 1200000, inStock: true }
+    ];
+
+    function locateProduct() {
+      const inputValue = document.getElementById("searchInput").value;
+      const infoBox = document.getElementById("infoBox");
+      const discBox = document.getElementById("discBox");
+
+      // clear previous discount text
+      discBox.textContent = "";
+
+      if (inputValue === "") {
+        infoBox.textContent = "Please type a price to search.";
+        renderProducts([]);
+        return;
+      }
+
+      const searchPrice = Number(inputValue);
+
+      // exact price match search
+      const result = products.filter(function (p) {
+        return p.price === searchPrice;
+      });
+
+      const count = result.length;
+      let message = "";
+
+      if (count > 0) {
+        message = 'Found ' + count + ' product(s) with price ₱' + searchPrice.toLocaleString() + '.';
+      } else {
+        message = 'No products found for price ₱' + searchPrice.toLocaleString() + '.';
+      }
+
+      infoBox.textContent = message;
+      renderProducts(result);
+
+      // show discount info if there are matches
+      if (count > 0) {
+        // 15% discount!
+        const discountRate = 0.15;
+        let discMessage = "";
+
+        result.forEach(function (p) {
+          const discountAmount = p.price * discountRate;
+          const discountedPrice = p.price - discountAmount;
+          discMessage +=
+              p.name + 
+            " original price: $" + p.price.toLocaleString() +
+            " | 15% off: -₱" + discountAmount.toLocaleString() +
+            " | discounted price: $" + discountedPrice.toLocaleString() + " ";
+        });
+
+        discBox.textContent = discMessage;
+      } else {
+        discBox.textContent = "No discount available (no matching products).";
+      }
+    }
+
+    function renderProducts(list) {
+      const ul = document.getElementById("productList");
+      ul.innerHTML = "";
+
+      if (list.length === 0) {
+        ul.innerHTML = '<li class="list-group-item text-muted">No products found.</li>';
+        return;
+      }
+
+      list.forEach(function (p) {
+        const statusText = p.inStock ? "In stock" : "Out of stock";
+        const statusClass = p.inStock ? "text-success" : "text-danger";
+
+        ul.innerHTML +=
+          '<li class="list-group-item d-flex justify-content-between align-items-center">' +
+            '<span>' + p.name + ' - ₱' + p.price.toLocaleString() + '</span>' +
+            '<span class="' + statusClass + '">' + statusText + '</span>' +
+          '</li>';
+      });
+    }
+
+    function showAllProducts() {
+      document.getElementById("infoBox").textContent =
+        "Showing " + products.length + " item(s).";
+      document.getElementById("discBox").textContent =
+        "No discount applied. Showing full list.";
+      renderProducts(products);
+    }
+
+    // initial display
+    showAllProducts();
+  </script>
+
+  <footer class="footer fixed-bottom">
+    <div class="container-fluid bg-light text-center mt-3 py-3 d-flex justify-content-center align-items-center">
+        <div class="row m-0" style="font-size: medium;">
+            <div class="col text-nowrap">
+                <p>Carlos Borromeo</p>
+            </div>
+            <div class="col text-nowrap">
+                <p>9 - Topaz</p>
+            </div>
+            <div class="col text-nowrap">
+                <a href="https://docs.google.com/document/d/1FuLFj_vL_svC34EuIIz-2B9DjFfHi0sEXYjsA6nNKhA/edit?usp=sharing" class="text-dark">Sources</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>
